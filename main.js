@@ -251,7 +251,9 @@ ipcMain.handle('merge-videos', async (_event, videoFiles) => {
     fs.writeFileSync(concatListPath, `${concatList}\n`, 'utf8');
     args = [
       '-y', '-f', 'concat', '-safe', '0', '-i', concatListPath,
-      '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', '-movflags', '+faststart',
+      // Stream-copy mode is intentionally single-pass. Moving the moov atom
+      // with +faststart would rewrite large output files a second time.
+      '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy',
       outputPath
     ];
   } else {
