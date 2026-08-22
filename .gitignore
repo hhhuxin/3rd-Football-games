@@ -1,0 +1,10 @@
+node_modules/
+.electron-cache/
+.npm-cache/
+dist/
+release/
+*.log
+*-test-output.*
+.DS_Store
+Thumbs.db
+
