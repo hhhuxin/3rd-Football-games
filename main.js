@@ -8,6 +8,22 @@ const path = require('path');
 let mainWindow;
 const activeConversions = new Map();
 
+function getFfmpegPath() {
+  let ffmpegPath;
+  try {
+    ffmpegPath = require('ffmpeg-static');
+  } catch (_error) {
+    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
+  }
+  // electron-builder unpacks the executable, but the module path still points
+  // into app.asar. Executables cannot be spawned from inside an asar archive.
+  ffmpegPath = ffmpegPath.replace(/app\.asar([\\/])/i, 'app.asar.unpacked$1');
+  if (!fs.existsSync(ffmpegPath)) {
+    throw new Error(`找不到 FFmpeg 可执行文件：${ffmpegPath}`);
+  }
+  return ffmpegPath;
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -64,12 +80,7 @@ ipcMain.handle('save-report-image', async (_event, dataUrl, defaultName = '赛�
 });
 
 function runFfmpeg(args) {
-  let ffmpegPath;
-  try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
-  }
+  const ffmpegPath = getFfmpegPath();
   return new Promise((resolve, reject) => {
     const process = spawn(ffmpegPath, args, { windowsHide: true });
     let output = '';
@@ -80,12 +91,7 @@ function runFfmpeg(args) {
 }
 
 function startProgressiveConversion(inputPath, outputPath) {
-  let ffmpegPath;
-  try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
-  }
+  const ffmpegPath = getFfmpegPath();
   fs.rmSync(outputPath, { force: true });
   const process = spawn(ffmpegPath, [
     '-y', '-i', inputPath,
@@ -213,9 +219,9 @@ ipcMain.handle('merge-videos', async (_event, videoFiles) => {
 
   let ffmpegPath;
   try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('合并功能需要安装 FFmpeg 依赖；当前播放功能不受影响。');
+    ffmpegPath = getFfmpegPath();
+  } catch (error) {
+    throw new Error(`合并功能需要 FFmpeg 依赖；${error.message}`);
   }
 
   const defaultPath = path.join(
