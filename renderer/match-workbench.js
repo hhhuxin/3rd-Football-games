@@ -144,11 +144,12 @@
     matchSourceMeta.textContent = '正在读取视频信息...';
     try {
       const probe = await window.footballApp.probeVideo(filePath);
+      const prepared = await window.footballApp.prepareVideo(filePath);
       state.sourcePath = filePath;
       state.sourceDurationSeconds = probe.durationSeconds;
       state.sourceSizeBytes = probe.sizeBytes;
       state.sections = defaultSections(probe.durationSeconds);
-      matchPreviewVideo.src = fileUrlForPath(filePath);
+      matchPreviewVideo.src = fileUrlForPath(prepared.path);
       matchPreviewVideo.load();
       matchVideoEmpty.hidden = true;
       matchSourceMeta.textContent = `${displayFileName(filePath)} · 时长 ${timeline.formatDuration(probe.durationSeconds)} · ${formatBytes(probe.sizeBytes)} · ${probe.width || '?'}×${probe.height || '?'}`;

@@ -8,6 +8,7 @@ const {
   probeVideo,
   exportTrimmedClip,
   validateExport,
+  isCompletedConversion,
 } = require('./main/video-ffmpeg');
 
 let mainWindow;
@@ -111,26 +112,25 @@ function startProgressiveConversion(inputPath, outputPath) {
   let resolveReady;
   let rejectReady;
   const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
-  const checkReady = () => {
-    if (settled) return;
-    try {
-      if (fs.existsSync(outputPath) && fs.statSync(outputPath).size >= 64 * 1024) {
-        settled = true;
-        resolveReady();
-      }
-    } catch (_error) { /* The file is still being opened by FFmpeg. */ }
-  };
-  const readyTimer = setInterval(checkReady, 200);
-  process.stderr.on('data', (chunk) => { output += chunk.toString(); checkReady(); });
+  process.stderr.on('data', (chunk) => { output += chunk.toString(); });
   process.on('error', (error) => {
-    clearInterval(readyTimer);
     if (!settled) rejectReady(error);
     fs.rmSync(outputPath, { force: true });
   });
   process.on('close', (code) => {
-    clearInterval(readyTimer);
     if (!settled) {
-      if (code === 0 && fs.existsSync(outputPath)) {
+      let outputSize = 0;
+      try {
+        outputSize = fs.statSync(outputPath).size;
+      } catch (_error) {
+        outputSize = 0;
+      }
+      if (isCompletedConversion({
+        outputExists: fs.existsSync(outputPath),
+        outputSize,
+        processExited: true,
+        exitCode: code,
+      })) {
         settled = true;
         resolveReady();
       } else {

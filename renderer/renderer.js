@@ -230,7 +230,7 @@ async function chooseVideo() {
     mergeStatus.textContent = '正在检查视频编码...';
     const prepared = await window.footballApp.prepareVideo(filePath);
     if (prepared.converted) {
-      showToast(prepared.progressive ? '视频正在后台转换，已先开始播放。' : '该视频编码不兼容，已自动转换为可播放画面。');
+      showToast('该视频编码不兼容，已转换为可播放画面。');
     }
     loadForPlayback(prepared.path);
   } catch (error) {

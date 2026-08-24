@@ -22,6 +22,10 @@ function parseProbeText(text) {
   };
 }
 
+function isCompletedConversion({ outputExists, outputSize, processExited, exitCode }) {
+  return Boolean(outputExists && Number(outputSize) > 0 && processExited && exitCode === 0);
+}
+
 function buildTrimArgs(sourcePath, startSeconds, endSeconds, outputPath) {
   const duration = Math.max(0, Number(endSeconds) - Number(startSeconds));
   return [
@@ -84,6 +88,7 @@ function validateExport(filePath) {
 
 module.exports = {
   parseProbeText,
+  isCompletedConversion,
   buildTrimArgs,
   buildReencodeArgs,
   probeVideo,
