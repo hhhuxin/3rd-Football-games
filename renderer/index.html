@@ -13,7 +13,12 @@
       <div class="window-hint">录像播放与比赛整理</div>
     </header>
 
-    <main class="workspace">
+    <nav class="mode-tabs" id="modeTabs" aria-label="工作区切换">
+      <button type="button" class="active" data-mode="merge">视频 Merge</button>
+      <button type="button" data-mode="match">比赛时间轴</button>
+    </nav>
+
+    <main class="workspace" id="mergeWorkspace">
       <section class="left-panel">
         <div class="video-frame" id="videoFrame">
           <video id="video" preload="metadata" playsinline tabindex="0"></video>
@@ -96,6 +101,36 @@
       </aside>
     </main>
 
+    <main class="match-workspace" id="matchWorkspace" hidden>
+      <section class="match-preview-panel">
+        <div class="panel-heading"><span>完整比赛母版</span><button class="small-action" id="matchOpenButton">打开 Merge 视频</button></div>
+        <div class="match-video-frame">
+          <video id="matchPreviewVideo" controls preload="metadata" playsinline></video>
+          <div class="match-video-empty" id="matchVideoEmpty">打开完整 Merge 视频后，在这里定位三节边界</div>
+        </div>
+        <div class="match-source-meta" id="matchSourceMeta">尚未打开完整比赛视频</div>
+        <div class="match-output-row">
+          <span id="matchOutputFolderLabel">导出到：点击右侧按钮选择文件夹</span>
+          <button class="small-action" id="matchOutputButton">选择导出文件夹</button>
+        </div>
+      </section>
+
+      <section class="match-editor-panel">
+        <div class="match-editor-heading">
+          <div>
+            <h2>比赛时间轴分段</h2>
+            <p>原始视频时间用于裁剪，比赛时间从每一节的 00:00 重新计算。</p>
+          </div>
+          <label class="limit-control">B站安全上限（GB）<input id="matchLimitInput" type="number" min="0.1" step="0.1" value="15.5" /></label>
+        </div>
+        <div class="section-editor-grid" id="sectionEditorGrid"></div>
+        <div class="match-export-bar">
+          <div><strong id="matchValidationStatus">请先打开完整 Merge 视频</strong><span id="matchExportStatus">三节边界会实时检查，超出上限时自动规划 Part。</span></div>
+          <button class="match-export-button" id="matchExportButton" disabled>生成三节视频</button>
+        </div>
+      </section>
+    </main>
+
     <div class="toast" id="toast" role="status"></div>
     <dialog class="event-dialog" id="eventDialog">
       <form method="dialog" id="eventForm">
@@ -107,6 +142,8 @@
         <div class="dialog-actions"><button type="button" class="secondary-button" id="eventCancelAction">取消</button><button type="submit" class="text-button">保存打点</button></div>
       </form>
     </dialog>
+    <script src="match-timeline.js"></script>
     <script src="renderer.js"></script>
+    <script src="match-workbench.js"></script>
   </body>
 </html>

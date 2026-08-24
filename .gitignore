@@ -5,4 +5,7 @@ dist/
 out/
 *.log
 *.tmp
-
+*-test-output.*
+release/
+.DS_Store
+Thumbs.db

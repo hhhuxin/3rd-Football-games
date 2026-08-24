@@ -4,9 +4,30 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const {
+  probeVideo,
+  exportTrimmedClip,
+  validateExport,
+} = require('./main/video-ffmpeg');
 
 let mainWindow;
 const activeConversions = new Map();
+
+function getFfmpegPath() {
+  let ffmpegPath;
+  try {
+    ffmpegPath = require('ffmpeg-static');
+  } catch (_error) {
+    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
+  }
+  // electron-builder unpacks the executable, but the module path still points
+  // into app.asar. Executables cannot be spawned from inside an asar archive.
+  ffmpegPath = ffmpegPath.replace(/app\.asar([\\/])/i, 'app.asar.unpacked$1');
+  if (!fs.existsSync(ffmpegPath)) {
+    throw new Error(`找不到 FFmpeg 可执行文件：${ffmpegPath}`);
+  }
+  return ffmpegPath;
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -64,12 +85,7 @@ ipcMain.handle('save-report-image', async (_event, dataUrl, defaultName = '赛�
 });
 
 function runFfmpeg(args) {
-  let ffmpegPath;
-  try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
-  }
+  const ffmpegPath = getFfmpegPath();
   return new Promise((resolve, reject) => {
     const process = spawn(ffmpegPath, args, { windowsHide: true });
     let output = '';
@@ -80,12 +96,7 @@ function runFfmpeg(args) {
 }
 
 function startProgressiveConversion(inputPath, outputPath) {
-  let ffmpegPath;
-  try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('播放器兼容转换需要安装 FFmpeg 依赖。');
-  }
+  const ffmpegPath = getFfmpegPath();
   fs.rmSync(outputPath, { force: true });
   const process = spawn(ffmpegPath, [
     '-y', '-i', inputPath,
@@ -200,6 +211,28 @@ ipcMain.handle('list-video-folder', async (_event, folderPath) => {
     .sort(naturalSort);
 });
 
+ipcMain.handle('probe-video', async (_event, filePath) => {
+  if (!filePath || !fs.existsSync(filePath)) throw new Error('找不到完整比赛视频。');
+  return probeVideo(getFfmpegPath(), filePath);
+});
+
+ipcMain.handle('pick-output-folder', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: '选择三节视频导出文件夹',
+    properties: ['openDirectory', 'createDirectory'],
+  });
+  return result.canceled ? null : result.filePaths[0];
+});
+
+ipcMain.handle('export-section', async (_event, payload) => {
+  if (!payload || typeof payload !== 'object') throw new Error('无效的分节导出参数。');
+  const result = await exportTrimmedClip(getFfmpegPath(), payload);
+  mainWindow.webContents.send('section-export-progress', result);
+  return result;
+});
+
+ipcMain.handle('validate-export', async (_event, filePath) => validateExport(filePath));
+
 ipcMain.handle('merge-videos', async (_event, videoFiles) => {
   if (!Array.isArray(videoFiles) || videoFiles.length < 2) {
     throw new Error('请至少选择两个视频片段。');
@@ -213,9 +246,9 @@ ipcMain.handle('merge-videos', async (_event, videoFiles) => {
 
   let ffmpegPath;
   try {
-    ffmpegPath = require('ffmpeg-static');
-  } catch (_error) {
-    throw new Error('合并功能需要安装 FFmpeg 依赖；当前播放功能不受影响。');
+    ffmpegPath = getFfmpegPath();
+  } catch (error) {
+    throw new Error(`合并功能需要 FFmpeg 依赖；${error.message}`);
   }
 
   const defaultPath = path.join(
@@ -245,7 +278,9 @@ ipcMain.handle('merge-videos', async (_event, videoFiles) => {
     fs.writeFileSync(concatListPath, `${concatList}\n`, 'utf8');
     args = [
       '-y', '-f', 'concat', '-safe', '0', '-i', concatListPath,
-      '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', '-movflags', '+faststart',
+      // Stream-copy mode is intentionally single-pass. Moving the moov atom
+      // with +faststart would rewrite large output files a second time.
+      '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy',
       outputPath
     ];
   } else {
