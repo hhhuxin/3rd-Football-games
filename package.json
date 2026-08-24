@@ -1,0 +1,34 @@
+{
+  "name": "sdbl-football-coach-board",
+  "version": "0.1.0",
+  "description": "山顶部落足球教练看板",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.sdbl.football",
+    "productName": "山顶部落足球教练看板",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "队徽.jpg",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "山顶部落足球教练看板-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}

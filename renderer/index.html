@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>山顶部落足球教练看板</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><img class="team-crest" src="../队徽.jpg" alt="山顶部落队徽" /><span>山顶部落</span></div>
+      <h1>足球教练看板</h1>
+      <div class="window-hint">录像播放与比赛整理</div>
+    </header>
+
+    <main class="workspace">
+      <section class="left-panel">
+        <div class="video-frame" id="videoFrame">
+          <video id="video" preload="metadata" playsinline tabindex="0"></video>
+          <div class="fullscreen-controls" id="fullscreenControls" hidden>
+            <button class="icon-button" id="fullscreenPlayButton" title="播放或暂停">&#9654;</button>
+            <div class="fullscreen-speed-group" id="fullscreenSpeedGroup"></div>
+            <span class="fullscreen-time" id="fullscreenTimeLabel">00:00 / 00:00</span>
+          </div>
+          <div class="empty-player" id="emptyPlayer">
+            <div class="ball">&#9917;</div>
+            <p>选择 MP4 视频开始播放</p>
+          </div>
+        </div>
+
+        <div class="scrubber-row">
+          <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="播放进度" />
+        </div>
+        <div class="player-controls">
+          <button class="icon-button" id="playButton" title="播放或暂停">&#9654;</button>
+          <button class="icon-button" id="backButton" title="后退 5 秒">&#8630;</button>
+          <button class="icon-button" id="forwardButton" title="前进 5 秒">&#8631;</button>
+          <div class="speed-group" aria-label="播放速度">
+            <button data-speed="1" class="active">1x</button>
+            <button data-speed="2">2x</button>
+            <button data-speed="4">4x</button>
+            <button data-speed="8">8x</button>
+          </div>
+          <span class="time" id="timeLabel">00:00 / 00:00</span>
+          <button class="text-button" id="openButton">打开视频</button>
+          <button class="text-button secondary-button" id="fullscreenButton" title="全屏播放">全屏</button>
+        </div>
+
+        <section class="timeline-panel">
+          <div class="timeline-title"><span>赛事时间轴</span><span class="section-badge" id="sectionBadge">第一节</span></div>
+          <div class="timeline-ruler" id="timelineRuler">
+            <span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack"><div class="timeline-progress" id="timelineProgress"></div><div class="timeline-markers" id="timelineMarkers"></div></div>
+          <div class="timeline-events" id="timelineEvents">
+            <p class="timeline-empty">播放视频后，在右侧选择事件进行打点</p>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-panel">
+        <section class="video-list-section">
+          <div class="panel-heading"><span>视频素材</span><button id="addVideoButton" title="添加视频片段">+</button></div>
+          <div class="sequence-actions">
+            <button class="small-action" id="chooseFilesButton">选择多个文件</button>
+            <button class="small-action" id="chooseFolderButton">选择文件夹</button>
+          </div>
+          <div class="sequence-list" id="sequenceList">
+            <p class="sequence-empty">尚未选择视频片段</p>
+          </div>
+        </section>
+
+        <section class="merge-section">
+          <div class="panel-heading"><span>合并输出</span><span class="ready-dot"></span></div>
+          <div class="merge-flow"><span id="mergeCountLabel">0 个片段</span><span class="arrow">=</span><span>完整比赛视频</span></div>
+          <button class="merge-button" id="mergeButton">快速拼接并保存 MP4</button>
+          <p class="merge-status" id="mergeStatus">按文件名排序后直接拼接，不重新编码</p>
+        </section>
+
+        <section class="event-section">
+          <div class="panel-heading"><span>比赛事件</span><span class="muted" id="eventTimeHint">当前 00:00</span></div>
+          <div class="event-grid">
+            <button data-event-type="进球">⚽ 进球</button><button data-event-type="丢球">⚽× 丢球</button>
+            <button data-event-type="换人">🔄 换人</button><button data-event-type="威胁进攻">⚡ 威胁进攻</button>
+            <button data-event-type="超距失误">✕ 超距失误</button><button data-event-type="扑救">🧤 扑救</button>
+            <button data-event-type="精彩">🔥 精彩</button><button data-event-type="搞笑">😂 搞笑</button>
+          </div>
+          <button class="custom-event-button" data-event-type="自定义">＋ 自定义事件</button>
+        </section>
+
+        <section class="report-section">
+          <div class="panel-heading"><span>发布赛况</span><span class="muted">生成图片</span></div>
+          <button class="report-button" id="reportButton">生成发布赛况</button>
+          <p class="report-status" id="reportStatus">将当前赛事时间轴生成 PNG 图片</p>
+        </section>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+    <dialog class="event-dialog" id="eventDialog">
+      <form method="dialog" id="eventForm">
+        <div class="dialog-heading"><span id="eventDialogTitle">记录事件</span><button type="button" class="dialog-close" id="eventCancelButton" title="取消">×</button></div>
+        <p class="dialog-time" id="eventDialogTime">第一节 · 00:00</p>
+        <label id="customTypeField" hidden>事件名称<input id="customEventType" maxlength="30" placeholder="例如：关键拦截、战术调整" /></label>
+        <label>姓名<input id="eventPlayer" required maxlength="40" placeholder="例如：8号 / 张三" /></label>
+        <label>备注（可选）<textarea id="eventNote" rows="3" maxlength="200" placeholder="补充说明"></textarea></label>
+        <div class="dialog-actions"><button type="button" class="secondary-button" id="eventCancelAction">取消</button><button type="submit" class="text-button">保存打点</button></div>
+      </form>
+    </dialog>
+    <script src="renderer.js"></script>
+  </body>
+</html>

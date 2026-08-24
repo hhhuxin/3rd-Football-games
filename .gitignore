@@ -1,0 +1,8 @@
+node_modules/
+.electron-cache/
+.npm-cache/
+dist/
+out/
+*.log
+*.tmp
+
