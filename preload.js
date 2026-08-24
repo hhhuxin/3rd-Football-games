@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('footballApp', {
   probeVideo: (filePath) => ipcRenderer.invoke('probe-video', filePath),
   pickOutputFolder: () => ipcRenderer.invoke('pick-output-folder'),
   exportSection: (payload) => ipcRenderer.invoke('export-section', payload),
+  composeMatchTimeline: (payload) => ipcRenderer.invoke('compose-match-timeline', payload),
   validateExport: (filePath) => ipcRenderer.invoke('validate-export', filePath),
   saveReportImage: (dataUrl, defaultName) => ipcRenderer.invoke('save-report-image', dataUrl, defaultName),
   onMergeProgress: (callback) => ipcRenderer.on('merge-progress', (_event, data) => callback(data))

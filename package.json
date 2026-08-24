@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests/match-timeline.test.js tests/video-ffmpeg.test.js tests/ui-markup.test.js",
+    "test": "node --test tests/match-timeline.test.js tests/video-ffmpeg.test.js tests/ui-markup.test.js tests/project-state.test.js",
     "dist": "electron-builder --win portable"
   },
   "build": {

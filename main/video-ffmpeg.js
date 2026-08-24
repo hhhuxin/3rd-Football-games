@@ -44,6 +44,13 @@ function buildReencodeArgs(sourcePath, startSeconds, endSeconds, outputPath) {
   ];
 }
 
+function buildConcatArgs(concatListPath, outputPath) {
+  return [
+    '-hide_banner', '-y', '-f', 'concat', '-safe', '0', '-i', concatListPath,
+    '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', outputPath,
+  ];
+}
+
 function runFfmpeg(ffmpegPath, args) {
   return new Promise((resolve, reject) => {
     let output = '';
@@ -79,6 +86,35 @@ async function exportTrimmedClip(ffmpegPath, { sourcePath, startSeconds, endSeco
   return validateExport(outputPath);
 }
 
+async function composeMatchTimeline(ffmpegPath, { sourcePath, sections, outputPath }) {
+  if (!sourcePath || !fs.existsSync(sourcePath)) throw new Error('找不到完整比赛视频。');
+  if (!Array.isArray(sections) || !sections.length) throw new Error('没有可组合的比赛节次。');
+  if (!outputPath) throw new Error('没有指定比赛时间轴输出文件。');
+  const tempDir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sdbl-match-timeline-'));
+  try {
+    const clips = [];
+    for (let index = 0; index < sections.length; index += 1) {
+      const section = sections[index];
+      const clipPath = path.join(tempDir, `section-${index + 1}.mp4`);
+      await exportTrimmedClip(ffmpegPath, {
+        sourcePath,
+        startSeconds: section.startSeconds,
+        endSeconds: section.endSeconds,
+        outputPath: clipPath,
+      });
+      clips.push(clipPath);
+    }
+    const concatListPath = path.join(tempDir, 'sections.txt');
+    const concatList = clips.map((clipPath) => `file '${clipPath.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n');
+    fs.writeFileSync(concatListPath, `${concatList}\n`, 'utf8');
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+    await runFfmpeg(ffmpegPath, buildConcatArgs(concatListPath, outputPath));
+    return validateExport(outputPath);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
 function validateExport(filePath) {
   if (!filePath || !fs.existsSync(filePath)) throw new Error('导出文件不存在。');
   const stat = fs.statSync(filePath);
@@ -91,7 +127,9 @@ module.exports = {
   isCompletedConversion,
   buildTrimArgs,
   buildReencodeArgs,
+  buildConcatArgs,
   probeVideo,
   exportTrimmedClip,
+  composeMatchTimeline,
   validateExport,
 };

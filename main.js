@@ -7,6 +7,7 @@ const path = require('path');
 const {
   probeVideo,
   exportTrimmedClip,
+  composeMatchTimeline,
   validateExport,
   isCompletedConversion,
 } = require('./main/video-ffmpeg');
@@ -229,6 +230,19 @@ ipcMain.handle('export-section', async (_event, payload) => {
   const result = await exportTrimmedClip(getFfmpegPath(), payload);
   mainWindow.webContents.send('section-export-progress', result);
   return result;
+});
+
+ipcMain.handle('compose-match-timeline', async (_event, payload) => {
+  if (!payload || typeof payload !== 'object') throw new Error('无效的比赛时间轴参数。');
+  if (!payload.sourcePath || !fs.existsSync(payload.sourcePath)) throw new Error('找不到完整比赛视频。');
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: '保存比赛时间轴预览',
+    defaultPath: path.join(path.dirname(payload.sourcePath), 'MATCH_TIMELINE.mp4'),
+    filters: [{ name: 'MP4 视频', extensions: ['mp4'] }],
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  const outputPath = result.filePath.toLowerCase().endsWith('.mp4') ? result.filePath : `${result.filePath}.mp4`;
+  return composeMatchTimeline(getFfmpegPath(), { ...payload, outputPath });
 });
 
 ipcMain.handle('validate-export', async (_event, filePath) => validateExport(filePath));

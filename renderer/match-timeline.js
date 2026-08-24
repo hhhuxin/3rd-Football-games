@@ -3,8 +3,6 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.matchTimeline = api;
 })(typeof window === 'undefined' ? globalThis : window, () => {
-  const sectionCodes = ['Q1', 'Q2', 'Q3'];
-
   function asNumber(value) {
     return Number.isFinite(Number(value)) ? Number(value) : NaN;
   }
@@ -27,8 +25,8 @@
 
   function validateSectionRanges(sections, sourceDurationSeconds = Infinity) {
     const errors = [];
-    if (!Array.isArray(sections) || sections.length !== 3) {
-      return { valid: false, errors: ['请定义第一节、第二节、第三节三个时间段。'] };
+    if (!Array.isArray(sections) || sections.length < 1 || sections.length > 8) {
+      return { valid: false, errors: ['比赛节数必须在 1 到 8 节之间。'] };
     }
 
     sections.forEach((section, index) => {
@@ -53,6 +51,27 @@
     return { valid: errors.length === 0, errors };
   }
 
+  function deriveEventTime(sections, absoluteSourceTime) {
+    const sourceTime = asNumber(absoluteSourceTime);
+    const index = sections.findIndex((section, sectionIndex) => {
+      const isLast = sectionIndex === sections.length - 1;
+      return sourceTime >= section.startSeconds && (sourceTime < section.endSeconds || (isLast && sourceTime <= section.endSeconds));
+    });
+    if (index < 0) return null;
+    const sectionLocalSeconds = Math.max(0, Math.floor(sourceTime - sections[index].startSeconds));
+    return {
+      sectionIndex: index,
+      sectionLocalSeconds,
+      displayClock: formatMatchClock(index, sectionLocalSeconds),
+    };
+  }
+
+  function createMatchEvent(event, sections) {
+    const timing = deriveEventTime(sections, event.absoluteSourceTime);
+    if (!timing) return null;
+    return { ...event, ...timing };
+  }
+
   function estimateClipBytes({ sourceSizeBytes, sourceDurationSeconds, startSeconds, endSeconds }) {
     const size = asNumber(sourceSizeBytes);
     const duration = asNumber(sourceDurationSeconds);
@@ -62,8 +81,8 @@
   }
 
   function sectionCode(sectionName, sectionIndex = 0) {
-    const match = String(sectionName || '').match(/Q([1-3])/i);
-    return match ? `Q${match[1]}` : sectionCodes[Math.max(0, Math.min(2, sectionIndex))];
+    const match = String(sectionName || '').match(/Q([1-8])/i);
+    return match ? `Q${match[1]}` : `Q${Math.max(1, Math.floor(sectionIndex) + 1)}`;
   }
 
   function planPartsForSection({
@@ -134,6 +153,8 @@
     formatMatchClock,
     formatDuration,
     validateSectionRanges,
+    deriveEventTime,
+    createMatchEvent,
     estimateClipBytes,
     planPartsForSection,
   };

@@ -10,140 +10,95 @@
     <header class="topbar">
       <div class="brand"><img class="team-crest" src="../队徽.jpg" alt="山顶部落队徽" /><span>山顶部落</span></div>
       <h1>足球教练看板</h1>
-      <div class="window-hint">录像播放与比赛整理</div>
+      <div class="window-hint">三步整理比赛录像</div>
     </header>
 
     <nav class="mode-tabs" id="modeTabs" aria-label="工作区切换">
-      <button type="button" class="active" data-mode="merge">视频 Merge</button>
-      <button type="button" data-mode="match">比赛时间轴</button>
+      <button type="button" class="active" data-mode="merge">1 · 视频 Merge</button>
+      <button type="button" data-mode="match">2 · 比赛时间轴</button>
+      <button type="button" data-mode="export">3 · 生成与导出</button>
     </nav>
 
-    <main class="workspace" id="mergeWorkspace">
-      <section class="left-panel">
+    <main class="workflow-page merge-workspace" id="mergeWorkspace">
+      <section class="merge-preview-column">
+        <div class="section-heading"><div><span class="eyebrow">STEP 1</span><h2>视频 Merge</h2></div><span class="heading-note">DJI 片段 → FULL.mp4</span></div>
         <div class="video-frame" id="videoFrame">
           <video id="video" preload="metadata" playsinline tabindex="0"></video>
-          <div class="fullscreen-controls" id="fullscreenControls" hidden>
-            <button class="icon-button" id="fullscreenPlayButton" title="播放或暂停">&#9654;</button>
-            <div class="fullscreen-speed-group" id="fullscreenSpeedGroup"></div>
-            <span class="fullscreen-time" id="fullscreenTimeLabel">00:00 / 00:00</span>
-          </div>
-          <div class="empty-player" id="emptyPlayer">
-            <div class="ball">&#9917;</div>
-            <p>选择 MP4 视频开始播放</p>
-          </div>
+          <div class="empty-player" id="emptyPlayer"><strong>尚未打开 FULL.mp4</strong><span>先选择 DJI 片段并快速拼接</span></div>
         </div>
-
-        <div class="scrubber-row">
-          <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="播放进度" />
-        </div>
+        <div class="scrubber-row"><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="FULL 视频进度" /></div>
         <div class="player-controls">
           <button class="icon-button" id="playButton" title="播放或暂停">&#9654;</button>
           <button class="icon-button" id="backButton" title="后退 5 秒">&#8630;</button>
           <button class="icon-button" id="forwardButton" title="前进 5 秒">&#8631;</button>
-          <div class="speed-group" aria-label="播放速度">
-            <button data-speed="1" class="active">1x</button>
-            <button data-speed="2">2x</button>
-            <button data-speed="4">4x</button>
-            <button data-speed="8">8x</button>
-          </div>
+          <div class="speed-group"><button data-speed="1" class="active">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button><button data-speed="8">8x</button></div>
           <span class="time" id="timeLabel">00:00 / 00:00</span>
-          <button class="text-button" id="openButton">打开视频</button>
-          <button class="text-button secondary-button" id="fullscreenButton" title="全屏播放">全屏</button>
+          <button class="text-button secondary-button" id="fullscreenButton">全屏</button>
         </div>
-
-        <section class="timeline-panel">
-          <div class="timeline-title"><span>赛事时间轴</span><span class="section-badge" id="sectionBadge">第一节</span></div>
-          <div class="timeline-ruler" id="timelineRuler">
-            <span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span><i></i><span>00:00</span>
-          </div>
-          <div class="timeline-track" id="timelineTrack"><div class="timeline-progress" id="timelineProgress"></div><div class="timeline-markers" id="timelineMarkers"></div></div>
-          <div class="timeline-events" id="timelineEvents">
-            <p class="timeline-empty">播放视频后，在右侧选择事件进行打点</p>
-          </div>
-        </section>
+        <div class="thumbnail-row"><canvas id="markerPreviewCanvas" width="320" height="180"></canvas><div><strong>当前画面预览</strong><span>拖动 FULL.mp4 时间轴后，可用右侧按钮记录节次边界。</span></div></div>
       </section>
 
-      <aside class="right-panel">
-        <section class="video-list-section">
-          <div class="panel-heading"><span>视频素材</span><button id="addVideoButton" title="添加视频片段">+</button></div>
-          <div class="sequence-actions">
-            <button class="small-action" id="chooseFilesButton">选择多个文件</button>
-            <button class="small-action" id="chooseFolderButton">选择文件夹</button>
-          </div>
-          <div class="sequence-list" id="sequenceList">
-            <p class="sequence-empty">尚未选择视频片段</p>
-          </div>
+      <aside class="merge-control-column">
+        <section class="workflow-panel materials-panel">
+          <div class="panel-heading"><span>DJI 视频片段</span><button class="icon-add" id="addVideoButton" title="选择视频片段">+</button></div>
+          <div class="sequence-actions"><button class="small-action" id="chooseFilesButton">选择多个文件</button><button class="small-action" id="chooseFolderButton">选择文件夹</button></div>
+          <div class="sequence-list" id="sequenceList"><p class="sequence-empty">尚未选择视频片段</p></div>
+          <button class="merge-button" id="mergeButton">快速拼接并保存 FULL.mp4</button>
+          <button class="small-action full-open-button" id="openFullButton">打开已有 FULL.mp4</button>
+          <p class="merge-status" id="mergeStatus">只拼接，不裁剪比赛内容</p>
         </section>
 
-        <section class="merge-section">
-          <div class="panel-heading"><span>合并输出</span><span class="ready-dot"></span></div>
-          <div class="merge-flow"><span id="mergeCountLabel">0 个片段</span><span class="arrow">=</span><span>完整比赛视频</span></div>
-          <button class="merge-button" id="mergeButton">快速拼接并保存 MP4</button>
-          <p class="merge-status" id="mergeStatus">按文件名排序后直接拼接，不重新编码</p>
-        </section>
-
-        <section class="event-section">
-          <div class="panel-heading"><span>比赛事件</span><span class="muted" id="eventTimeHint">当前 00:00</span></div>
-          <div class="event-grid">
-            <button data-event-type="进球">⚽ 进球</button><button data-event-type="丢球">⚽× 丢球</button>
-            <button data-event-type="换人">🔄 换人</button><button data-event-type="威胁进攻">⚡ 威胁进攻</button>
-            <button data-event-type="超距失误">✕ 超距失误</button><button data-event-type="扑救">🧤 扑救</button>
-            <button data-event-type="精彩">🔥 精彩</button><button data-event-type="搞笑">😂 搞笑</button>
-          </div>
-          <button class="custom-event-button" data-event-type="自定义">＋ 自定义事件</button>
-        </section>
-
-        <section class="report-section">
-          <div class="panel-heading"><span>发布赛况</span><span class="muted">生成图片</span></div>
-          <button class="report-button" id="reportButton">生成发布赛况</button>
-          <p class="report-status" id="reportStatus">将当前赛事时间轴生成 PNG 图片</p>
+        <section class="workflow-panel" id="mergeSectionEditor">
+          <div class="panel-heading"><span>节次边界</span><label class="count-control">节数<input id="sectionCountInput" type="number" min="1" max="8" step="1" value="3" /></label></div>
+          <p class="panel-help">默认三节，可改为四节或更多。每节只记录 FULL.mp4 中的原始起止点。</p>
+          <div class="section-card-list" id="mergeSectionCards"></div>
+          <div class="boundary-footer"><strong id="mergeBoundaryStatus">请先生成或打开 FULL.mp4</strong><button class="text-button" id="mergeContinueButton" disabled>进入比赛时间轴</button></div>
         </section>
       </aside>
     </main>
 
-    <main class="match-workspace" id="matchWorkspace" hidden>
-      <section class="match-preview-panel">
-        <div class="panel-heading"><span>完整比赛母版</span><button class="small-action" id="matchOpenButton">打开 Merge 视频</button></div>
-        <div class="match-video-frame">
-          <video id="matchPreviewVideo" controls preload="metadata" playsinline></video>
-          <div class="match-video-empty" id="matchVideoEmpty">打开完整 Merge 视频后，在这里定位三节边界</div>
-        </div>
-        <div class="match-source-meta" id="matchSourceMeta">尚未打开完整比赛视频</div>
-        <div class="match-output-row">
-          <span id="matchOutputFolderLabel">导出到：点击右侧按钮选择文件夹</span>
-          <button class="small-action" id="matchOutputButton">选择导出文件夹</button>
-        </div>
+    <main class="workflow-page match-workspace" id="matchWorkspace" hidden>
+      <section class="match-timeline-column">
+        <div class="section-heading"><div><span class="eyebrow">STEP 2</span><h2>比赛时间轴</h2></div><span class="heading-note" id="matchTimelineSourceLabel">等待第一页的 FULL.mp4</span></div>
+        <div class="video-frame match-video-frame"><video id="matchTimelineVideo" controls preload="metadata" playsinline></video><div class="empty-player" id="matchTimelineEmpty"><strong>先在第一页完成节次边界</strong><span>这里用于回看比赛内容和事件打点</span></div></div>
+        <div class="match-player-row"><span id="matchTimelineClock">当前 00:00</span><button class="small-action" id="matchBuildButton">生成比赛时间轴预览</button></div>
+        <div class="match-plan-list" id="matchPlan"><p class="empty-state">尚未读取节次边界。</p></div>
       </section>
+      <aside class="workflow-panel match-event-panel" id="matchEventPanel">
+        <div class="panel-heading"><span>比赛事件打点</span><span class="muted" id="matchEventTimeHint">当前 --</span></div>
+        <p class="panel-help">事件记录使用比赛时间显示，同时保留 FULL.mp4 原始秒数。</p>
+        <div class="event-grid"><button data-event-type="进球">⚽ 进球</button><button data-event-type="丢球">⚽× 丢球</button><button data-event-type="换人">🔄 换人</button><button data-event-type="射门">◎ 射门</button><button data-event-type="黄牌">▣ 黄牌</button><button data-event-type="扑救">🧤 扑救</button><button data-event-type="精彩">★ 精彩</button><button data-event-type="自定义">＋ 自定义</button></div>
+        <div class="event-list" id="matchEventList"><p class="empty-state">播放视频后，在当前时刻记录事件。</p></div>
+      </aside>
+    </main>
 
-      <section class="match-editor-panel">
-        <div class="match-editor-heading">
-          <div>
-            <h2>比赛时间轴分段</h2>
-            <p>原始视频时间用于裁剪，比赛时间从每一节的 00:00 重新计算。</p>
-          </div>
-          <label class="limit-control">B站安全上限（GB）<input id="matchLimitInput" type="number" min="0.1" step="0.1" value="15.5" /></label>
-        </div>
-        <div class="section-editor-grid" id="sectionEditorGrid"></div>
-        <div class="match-export-bar">
-          <div><strong id="matchValidationStatus">请先打开完整 Merge 视频</strong><span id="matchExportStatus">三节边界会实时检查，超出上限时自动规划 Part。</span></div>
-          <button class="match-export-button" id="matchExportButton" disabled>生成三节视频</button>
-        </div>
+    <main class="workflow-page export-workspace" id="exportWorkspace" hidden>
+      <section class="workflow-panel export-summary-panel">
+        <div class="section-heading"><div><span class="eyebrow">STEP 3</span><h2>生成与导出</h2></div><span class="heading-note">比赛时间轴 → 上传文件</span></div>
+        <div class="export-toolbar"><label class="limit-control">B站安全上限（GB）<input id="exportLimitInput" type="number" min="0.1" step="0.1" value="15.5" /></label><button class="small-action" id="exportFolderButton">选择导出文件夹</button><span class="output-folder" id="exportFolderLabel">尚未选择导出文件夹</span></div>
+        <div class="export-plan" id="exportPlan"><p class="empty-state">请先在前两页完成 FULL.mp4 和比赛时间轴。</p></div>
+        <div class="export-footer"><div><strong id="exportValidationStatus">等待比赛时间轴</strong><span id="exportStatus">生成前会再次校验所有节次范围。</span></div><button class="match-export-button" id="exportButton" disabled>生成并导出最终视频</button></div>
       </section>
+      <section class="workflow-panel report-panel"><div class="panel-heading"><span>战报图片</span><span class="muted">使用第二页的事件</span></div><p class="panel-help">事件打点完成后，在这里生成一张按节次分组的赛况图片。</p><button class="report-button" id="reportButton" disabled>生成发布赛况</button><p class="report-status" id="reportStatus">尚未记录比赛事件</p></section>
     </main>
 
     <div class="toast" id="toast" role="status"></div>
     <dialog class="event-dialog" id="eventDialog">
       <form method="dialog" id="eventForm">
         <div class="dialog-heading"><span id="eventDialogTitle">记录事件</span><button type="button" class="dialog-close" id="eventCancelButton" title="取消">×</button></div>
-        <p class="dialog-time" id="eventDialogTime">第一节 · 00:00</p>
+        <p class="dialog-time" id="eventDialogTime">当前 --</p>
         <label id="customTypeField" hidden>事件名称<input id="customEventType" maxlength="30" placeholder="例如：关键拦截、战术调整" /></label>
-        <label>姓名<input id="eventPlayer" required maxlength="40" placeholder="例如：8号 / 张三" /></label>
+        <label>姓名<input id="eventPlayer" maxlength="40" placeholder="例如：8号 / 张三" /></label>
         <label>备注（可选）<textarea id="eventNote" rows="3" maxlength="200" placeholder="补充说明"></textarea></label>
         <div class="dialog-actions"><button type="button" class="secondary-button" id="eventCancelAction">取消</button><button type="submit" class="text-button">保存打点</button></div>
       </form>
     </dialog>
+
     <script src="match-timeline.js"></script>
+    <script src="match-project.js"></script>
     <script src="renderer.js"></script>
-    <script src="match-workbench.js"></script>
+    <script src="merge-workspace.js"></script>
+    <script src="match-timeline-workspace.js"></script>
+    <script src="export-workspace.js"></script>
   </body>
 </html>

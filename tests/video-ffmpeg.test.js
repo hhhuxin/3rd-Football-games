@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { buildTrimArgs, parseProbeText, isCompletedConversion } = require('../main/video-ffmpeg');
+const { buildTrimArgs, buildConcatArgs, parseProbeText, isCompletedConversion } = require('../main/video-ffmpeg');
 
 test('parses duration and bitrate from ffmpeg stderr', () => {
   const probe = parseProbeText('Duration: 00:38:20.00, start: 0.000000, bitrate: 14500 kb/s');
@@ -34,4 +34,13 @@ test('does not mark a partially written playback conversion as ready', () => {
     processExited: true,
     exitCode: 0,
   }), true);
+});
+
+test('builds a concat command for the trimmed match sections', () => {
+  const args = buildConcatArgs('C:/temp/sections.txt', 'C:/video/MATCH_TIMELINE.mp4');
+
+  assert.deepEqual(args, [
+    '-hide_banner', '-y', '-f', 'concat', '-safe', '0', '-i', 'C:/temp/sections.txt',
+    '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', 'C:/video/MATCH_TIMELINE.mp4',
+  ]);
 });
