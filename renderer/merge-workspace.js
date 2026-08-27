@@ -84,8 +84,9 @@
   }
 
   async function setSource(filePath) {
-    mergeStatus.textContent = '正在检查 FULL.mp4 编码...';
+    mergeStatus.textContent = '正在读取 FULL.mp4 信息...';
     const probe = await window.footballApp.probeVideo(filePath);
+    mergeStatus.textContent = '正在准备预览...';
     const prepared = await window.footballApp.prepareVideo(filePath);
     const project = window.matchProject;
     project.sourcePath = filePath;
@@ -148,7 +149,10 @@
   document.getElementById('chooseFolderButton').addEventListener('click', chooseFolder);
   document.getElementById('openFullButton').addEventListener('click', async () => {
     const filePath = await window.footballApp.pickVideo();
-    if (filePath) setSource(filePath).catch((error) => window.showToast(error.message));
+    if (filePath) setSource(filePath).catch((error) => {
+      mergeStatus.textContent = error.message;
+      window.showToast(error.message);
+    });
   });
   mergeButton.addEventListener('click', mergeSelected);
   playButton.addEventListener('click', () => {
@@ -203,4 +207,3 @@
   renderSequence();
   renderSections();
 })();
-

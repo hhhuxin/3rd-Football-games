@@ -27,3 +27,11 @@ test('keeps event and final export controls out of the Merge page', () => {
   assert.doesNotMatch(mergeMarkup, /id="reportButton"/);
   assert.doesNotMatch(mergeMarkup, /生成并导出最终视频/);
 });
+
+test('uses a non-blocking status while probing the source video', () => {
+  const workspace = fs.readFileSync('renderer/merge-workspace.js', 'utf8');
+
+  assert.match(workspace, /正在读取 FULL\.mp4 信息/);
+  assert.match(workspace, /正在准备预览/);
+  assert.match(workspace, /mergeStatus\.textContent = error\.message/);
+});

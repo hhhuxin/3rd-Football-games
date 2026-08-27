@@ -1,6 +1,6 @@
 {
   "name": "sdbl-football-coach-board",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "山顶部落足球教练看板",
   "main": "main.js",
   "scripts": {
@@ -19,6 +19,7 @@
       "队徽.jpg",
       "package.json"
     ],
+    "electronDist": "node_modules/electron/dist",
     "win": {
       "target": "portable"
     },

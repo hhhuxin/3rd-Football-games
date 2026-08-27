@@ -26,6 +26,13 @@ function isCompletedConversion({ outputExists, outputSize, processExited, exitCo
   return Boolean(outputExists && Number(outputSize) > 0 && processExited && exitCode === 0);
 }
 
+function buildProbeArgs(filePath) {
+  return [
+    '-hide_banner', '-i', filePath,
+    '-map', '0:v:0', '-c', 'copy', '-frames:v', '1', '-f', 'null', '-',
+  ];
+}
+
 function buildTrimArgs(sourcePath, startSeconds, endSeconds, outputPath) {
   const duration = Math.max(0, Number(endSeconds) - Number(startSeconds));
   return [
@@ -63,7 +70,7 @@ function runFfmpeg(ffmpegPath, args) {
 }
 
 async function probeVideo(ffmpegPath, filePath) {
-  const text = await runFfmpeg(ffmpegPath, ['-hide_banner', '-i', filePath, '-f', 'null', '-']);
+  const text = await runFfmpeg(ffmpegPath, buildProbeArgs(filePath));
   const probe = parseProbeText(text);
   const stat = fs.statSync(filePath);
   if (!probe.bitrateKbps && probe.durationSeconds > 0) {
@@ -125,6 +132,7 @@ function validateExport(filePath) {
 module.exports = {
   parseProbeText,
   isCompletedConversion,
+  buildProbeArgs,
   buildTrimArgs,
   buildReencodeArgs,
   buildConcatArgs,
